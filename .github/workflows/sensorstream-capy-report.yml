@@ -1,0 +1,35 @@
+# สร้างโดย backend ของ Virtual Lab (Sensorstream stack capy) อย่าแก้มือ แก้ผ่านหน้าเว็บแล้วกด Deploy
+name: sensorstream-capy-report
+
+on:
+  workflow_dispatch:
+    inputs:
+      OVERWRITTEN:
+        description: "Overwritten fields"
+        required: true
+      PAYLOAD_URL:
+        description: "URL to payload"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: sensorstream-capy-report
+  cancel-in-progress: false
+
+jobs:
+  run_docker_image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: ghcr.io/faasr/github-actions-r@sha256:dd40dc9dd7dba3e69283ffe3cce0c13ffc5da9699f2d14aabaee6b689a978bdb
+    env:
+      S3_AccessKey: ${{ secrets.S3_AccessKey }}
+      S3_SecretKey: ${{ secrets.S3_SecretKey }}
+      GH_PAT: ${{ secrets.GH_PAT }}
+      OVERWRITTEN: ${{ github.event.inputs.OVERWRITTEN }}
+      PAYLOAD_URL: ${{ github.event.inputs.PAYLOAD_URL }}
+    steps:
+      - name: Run Python entrypoint
+        run: |
+          cd /action
+          python3 faasr_entry.py
